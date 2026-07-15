@@ -67,6 +67,7 @@
 - [工作架构](#工作架构)
 - [仓库结构](#仓库结构)
 - [部署要求](#部署要求)
+- [本地主机部署](#本地主机部署)
 - [快速部署](#快速部署)
 - [更新与卸载](#更新与卸载)
 - [使用方法](#使用方法)
@@ -225,6 +226,112 @@ develop-robot-vision-navigation/
 
 Skill 本体不依赖 ROS、OpenCV、CUDA、PyTorch 或特定机器人框架。实际研发项目需要的依赖
 由目标项目自身决定。
+
+---
+
+# 本地主机部署
+
+## 先确认目录含义
+
+`~/.codex`、`./codex` 和 `./.codex` 是三个不同的位置：
+
+| 写法 | 实际含义 | Codex 是否默认发现 |
+| :--- | :--- | :--- |
+| `~/.codex` | 当前用户主目录下的隐藏目录；本机展开为 `/home/kong/.codex` | 未设置 `CODEX_HOME` 时是 |
+| `./codex` | 当前工作目录下名为 `codex` 的普通目录 | 否，必须设置 `CODEX_HOME` |
+| `./.codex` | 当前工作目录下名为 `.codex` 的隐藏目录 | 否，必须设置 `CODEX_HOME` |
+
+在没有特殊目录隔离需求时，推荐安装到 `~/.codex/skills`。这样启动 Codex 时不需要额外设置
+环境变量，也不会因为当前工作目录改变而找不到 Skill。
+
+## 拉取到本机默认 Codex 目录
+
+本机用户目录是 `/home/kong`，因此以下通用命令最终会把仓库部署到：
+
+```text
+/home/kong/.codex/skills/develop-robot-vision-navigation
+```
+
+执行：
+
+```bash
+mkdir -p "$HOME/.codex/skills"
+
+git clone git@github.com:liukong1220/vision-nav_skill.git \
+  "$HOME/.codex/skills/develop-robot-vision-navigation"
+```
+
+没有配置 GitHub SSH Key 时，改用 HTTPS：
+
+```bash
+mkdir -p "$HOME/.codex/skills"
+
+git clone https://github.com/liukong1220/vision-nav_skill.git \
+  "$HOME/.codex/skills/develop-robot-vision-navigation"
+```
+
+如果目标目录已经存在，不要再次执行 `git clone`。使用下面的更新命令：
+
+```bash
+git -C "$HOME/.codex/skills/develop-robot-vision-navigation" pull --ff-only
+```
+
+## 验证本机安装
+
+确认核心文件、运行自测并查看当前版本：
+
+```bash
+test -f "$HOME/.codex/skills/develop-robot-vision-navigation/SKILL.md"
+
+python3 \
+  "$HOME/.codex/skills/develop-robot-vision-navigation/scripts/test_tools.py"
+
+git -C "$HOME/.codex/skills/develop-robot-vision-navigation" \
+  rev-parse --short HEAD
+```
+
+工具自测的预期输出为：
+
+```text
+portable helper script tests passed
+```
+
+安装或更新完成后，重新启动 Codex 或新建会话，使 Skill 目录重新加载。随后可以显式调用：
+
+```text
+使用 $develop-robot-vision-navigation 分析当前机器人项目的视觉链和导航链。
+```
+
+## 部署到当前目录的 `./codex`
+
+如果确实需要把 Skill 隔离到当前工作目录下的 `./codex`，必须在启动 Codex 的同一个终端
+中设置 `CODEX_HOME`：
+
+```bash
+export CODEX_HOME="$PWD/codex"
+
+mkdir -p "$CODEX_HOME/skills"
+
+git clone git@github.com:liukong1220/vision-nav_skill.git \
+  "$CODEX_HOME/skills/develop-robot-vision-navigation"
+
+python3 \
+  "$CODEX_HOME/skills/develop-robot-vision-navigation/scripts/test_tools.py"
+
+codex
+```
+
+这里的 `CODEX_HOME` 使用了绝对路径值，例如在 `/home/kong/robot_project` 中执行时，实际
+目录是 `/home/kong/robot_project/codex`。关闭终端后该环境变量会失效；需要长期使用时，
+应把对应的绝对 `CODEX_HOME` 配置写入所用 Shell 的启动配置，再启动 Codex。
+
+如果目标是当前目录下的隐藏目录 `./.codex`，只需要改为：
+
+```bash
+export CODEX_HOME="$PWD/.codex"
+```
+
+其余克隆、验证和启动命令保持不变。
 
 ---
 
