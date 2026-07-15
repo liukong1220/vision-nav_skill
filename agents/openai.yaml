@@ -1,0 +1,4 @@
+interface:
+  display_name: "机器人视觉与导航研发"
+  short_description: "证据优先的通用机器人视觉、导航、融合、规划与控制研发工具"
+  default_prompt: "Use $develop-robot-vision-navigation to analyze this robotics task, trace the relevant vision or navigation loop, and produce an evidence-backed implementation and validation plan."
