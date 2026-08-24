@@ -20,7 +20,7 @@ Classify the user's intent before acting:
 
 Classify the technical scope independently:
 
-- Vision: perception, calibration, tracking, estimation, inference, ballistics, or gimbal control.
+- Vision: perception, calibration, tracking, estimation, inference, motion/trajectory prediction, or gimbal control.
 - Navigation: SLAM, localization, maps, planning, trajectories, behaviors, or vehicle control.
 - Integration: contracts that cross perception, estimation, planning, control, or repositories.
 - Whole system: trace the complete sensor-to-actuator feedback loop.
